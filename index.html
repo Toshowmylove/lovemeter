@@ -12,7 +12,30 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+.credits-card {
+  background: rgba(255, 253, 247, 0.9);
+  border: 2px solid #ffd6e7;
+  border-radius: 1.5rem;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 12px 28px rgba(224, 82, 136, 0.12);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
 
+.credits-card:hover {
+  transform: translateY(-3px) rotate(-0.4deg);
+  box-shadow: 0 16px 34px rgba(224, 82, 136, 0.18);
+}
+
+.credits-copy-btn {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1.5px solid #ffc9de;
+  background: #fff3b0;
+  color: #6e3b52;
+  cursor: pointer;
+}
   <style>
     /* ================================
        COLOR PALETTE & BASE VARIABLES
@@ -1094,7 +1117,7 @@
         </div>
 
         <div id="track-title" class="font-fredoka text-sm font-semibold truncate" style="color: #6e3b52;">
-          Track 1 — Morning Crush
+          Track 1 — Notice me senpai!
         </div>
         <div id="track-status" class="text-[11px] font-semibold mt-0.5 mb-2.5" style="color: #9e6a81;">
           Ready for ./audio/track1.mp3
@@ -2108,10 +2131,10 @@
       // 9. REPOSITORY MUSIC PLAYER (4 TRACKS)
       // ==========================================
       const playlist = [
-        { title: 'Track 1 — Morning Crush', src: './audio/track1.mp3' },
-        { title: 'Track 2 — Butter Skies', src: './audio/track2.mp3' },
-        { title: 'Track 3 — Heartbeat Waltz', src: './audio/track3.mp3' },
-        { title: 'Track 4 — Starlight Confessions', src: './audio/track4.mp3' }
+        { title: 'Track 1 — Notice me senpai', src: './audio/track1.mp3' },
+        { title: 'Track 2 — Zombie song', src: './audio/track2.mp3' },
+        { title: 'Track 3 — The perfect pair', src: './audio/track3.mp3' },
+        { title: 'Track 4 — Toxic (Melanie cover) ', src: './audio/track4.mp3' }
       ];
 
       const audioEl = document.getElementById('bg-audio');
