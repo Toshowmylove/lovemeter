@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heart Meter — Anime Love Simulator</title>
+
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ================================
+       COLOR PALETTE & BASE VARIABLES
+       Strictly pastel pink, butter yellow, and warm cream.
+       Zero green tones anywhere.
+    ================================ */
+    :root {
+      --pink-soft: #ffd6e7;
+      --pink-mid: #ffb3d1;
+      --pink-bright: #ff85b3;
+      --pink-deep: #e05288;
+      --yellow-butter: #fff3b0;
+      --yellow-warm: #ffe699;
+      --cream-base: #fff9f0;
+      --cream-light: #fffdf7;
+      --plum-text: #6e3b52;
+      --plum-muted: #9e6a81;
+      --border-delicate: #ffc9de;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Nunito', sans-serif;
+      color: var(--plum-text);
+      background: linear-gradient(135deg, #fffdf7 0%, #ffeef5 28%, #fff3b0 60%, #ffd6e7 85%, #fff9f0 100%);
+      background-size: 300% 300%;
+      animation: ambientShift 12s ease-in-out infinite;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 1.25rem;
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animated dreamy background gradient */
+    @keyframes ambientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Soft glowing pastel aura orbs behind the cards */
+    .aura-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(65px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+      animation: orbFloat 9s ease-in-out infinite alternate;
+    }
+    .aura-orb-1 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, #ff9ec4 0%, transparent 70%);
+      top: -80px;
+      left: -80px;
+    }
+    .aura-orb-2 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #ffe699 0%, transparent 70%);
+      bottom: -90px;
+      right: -80px;
+      animation-delay: -3.5s;
+    }
+    .aura-orb-3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #ffd6e7 0%, transparent 70%);
+      top: 35%;
+      right: 10%;
+      animation-delay: -6s;
+    }
+    .aura-orb-4 {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, #fff3b0 0%, transparent 70%);
+      bottom: 15%;
+      left: 14%;
+      animation-delay: -2s;
+    }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(36px, -28px) scale(1.14); }
+      100% { transform: translate(-22px, 24px) scale(0.95); }
+    }
+
+    /* ================================
+       BACKGROUND FLOATING HEARTS, STARS & BOKEH
+    ================================ */
+    #hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0;
+      animation: driftUp linear infinite;
+      filter: drop-shadow(0 0 8px rgba(255, 133, 179, 0.45));
+    }
+
+    @keyframes driftUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.75);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--target-opacity, 0.55);
+      }
+      40% {
+        transform: translateY(-40vh) translateX(28px) rotate(14deg) scale(1.05);
+      }
+      70% {
+        transform: translateY(-75vh) translateX(-22px) rotate(-12deg) scale(0.95);
+      }
+      88% {
+        opacity: calc(var(--target-opacity, 0.55) * 0.6);
+      }
+      100% {
+        transform: translateY(-115vh) translateX(14px) rotate(8deg) scale(0.8);
+        opacity: 0;
+      }
+    }
+
+    .bg-star {
+      position: absolute;
+      pointer-events: none;
+      animation: starDrift ease-in-out infinite;
+      filter: drop-shadow(0 0 6px rgba(255, 230, 153, 0.8));
+    }
+
+    @keyframes starDrift {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg) scale(0.65);
+        opacity: 0.25;
+      }
+      50% {
+        transform: translateY(-18px) rotate(45deg) scale(1.2);
+        opacity: 0.9;
+      }
+    }
+
+    .bg-bokeh {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: bokehFloat ease-in-out infinite alternate;
+    }
+
+    @keyframes bokehFloat {
+      0% {
+        transform: translate(0, 0) scale(0.9);
+        opacity: 0.2;
+      }
+      100% {
+        transform: translate(24px, -30px) scale(1.18);
+        opacity: 0.5;
+      }
+    }
+
+    /* ================================
+       APP LAYOUT (SIDE-BY-SIDE ON DESKTOP)
+    ================================ */
+    .app-layout {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1020px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    @media (min-width: 900px) {
+      .app-layout {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 1.5rem;
+      }
+    }
+
+    /* Left column wrapper holding Customize + Music cards */
+    .left-column {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 900px) {
+      .left-column {
+        width: 280px;
+        position: sticky;
+        top: 1.25rem;
+      }
+    }
+
+    /* ================================
+       LEFT CUSTOMIZATION CARD
+    ================================ */
+    .customizer-card {
+      width: 100%;
+      background: rgba(255, 253, 247, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2.5px solid var(--border-delicate);
+      border-radius: 2rem;
+      box-shadow:
+        0 18px 42px rgba(224, 82, 136, 0.14),
+        0 6px 16px rgba(255, 179, 209, 0.24),
+        inset 0 0 0 4px rgba(255, 243, 176, 0.35);
+      padding: 1.35rem 1.25rem;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .customizer-card:hover {
+      transform: translateY(-4px) rotate(-0.6deg);
+      border-color: #ff9ec4;
+      box-shadow:
+        0 24px 48px rgba(224, 82, 136, 0.2),
+        0 10px 22px rgba(255, 179, 209, 0.34),
+        inset 0 0 0 4px rgba(255, 243, 176, 0.48);
+    }
+
+    /* ================================
+       BOTTOM-LEFT MUSIC PLAYER CARD
+    ================================ */
+    .music-card {
+      width: 100%;
+      background: rgba(255, 253, 247, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2.5px solid var(--border-delicate);
+      border-radius: 1.75rem;
+      box-shadow:
+        0 16px 36px rgba(224, 82, 136, 0.13),
+        0 6px 14px rgba(255, 243, 176, 0.32),
+        inset 0 0 0 3px rgba(255, 243, 176, 0.4);
+      padding: 1.1rem 1.2rem;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+    }
+
+    .music-card:hover {
+      transform: translateY(-4px) rotate(0.6deg);
+      border-color: #ff9ec4;
+      box-shadow:
+        0 22px 44px rgba(224, 82, 136, 0.2),
+        0 10px 20px rgba(255, 243, 176, 0.45),
+        inset 0 0 0 3px rgba(255, 243, 176, 0.55);
+    }
+
+    .music-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 2px solid #ffd6e7;
+      border-radius: 999px;
+      background: #fffdf7;
+      color: var(--plum-text);
+      padding: 0.42rem 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .music-btn:hover {
+      transform: translateY(-1.5px) scale(1.03);
+      border-color: #ff85b3;
+    }
+
+    .music-btn.primary {
+      background: linear-gradient(135deg, #ffb3d1 0%, #ff85b3 100%);
+      border-color: #ff85b3;
+      color: #fffdf7;
+      box-shadow: 0 4px 12px rgba(255, 133, 179, 0.32);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      height: 4px;
+      border-radius: 999px;
+      background: #ff5c99;
+      transition: height 0.2s ease;
+    }
+
+    .eq-bars.playing .eq-bar {
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    input[type="range"].volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffe3ee 0%, #ff85b3 100%);
+      border: 1.5px solid #fffdf7;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff3b0;
+      border: 2px solid #ff5c99;
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(224, 82, 136, 0.3);
+    }
+
+    input[type="range"].volume-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff3b0;
+      border: 2px solid #ff5c99;
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(224, 82, 136, 0.3);
+    }
+
+    .char-section {
+      background: rgba(255, 249, 240, 0.85);
+      border: 1.8px solid #ffd6e7;
+      border-radius: 1.25rem;
+      padding: 0.9rem;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .char-section:hover {
+      border-color: #ffb3d1;
+      box-shadow: 0 4px 12px rgba(255, 179, 209, 0.2);
+    }
+
+    .name-input {
+      width: 100%;
+      background: #fffdf7;
+      border: 2px solid #ffd6e7;
+      border-radius: 0.85rem;
+      padding: 0.42rem 0.7rem;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--plum-text);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .name-input:focus {
+      border-color: #ff85b3;
+      box-shadow: 0 0 0 3px rgba(255, 133, 179, 0.22);
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .color-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--plum-muted);
+    }
+
+    input[type="color"].swatch-picker {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 26px;
+      border: 2px solid #fffdf7;
+      border-radius: 0.55rem;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(110, 59, 82, 0.16), 0 0 0 1.5px #ffd6e7;
+      transition: transform 0.18s ease;
+    }
+
+    input[type="color"].swatch-picker:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="color"].swatch-picker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"].swatch-picker::-webkit-color-swatch {
+      border: none;
+      border-radius: 0.4rem;
+    }
+    input[type="color"].swatch-picker::-moz-color-swatch {
+      border: none;
+      border-radius: 0.4rem;
+    }
+
+    /* ================================
+       MAIN SIMULATOR CARD
+    ================================ */
+    .simulator-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 253, 247, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2.5px solid var(--border-delicate);
+      border-radius: 2rem;
+      box-shadow:
+        0 20px 50px rgba(224, 82, 136, 0.14),
+        0 6px 18px rgba(255, 179, 209, 0.25),
+        inset 0 0 0 4px rgba(255, 243, 176, 0.35);
+      padding: 1.75rem 1.5rem 2rem;
+      transition: box-shadow 0.5s ease, border-color 0.5s ease;
+    }
+
+    @media (min-width: 640px) {
+      .simulator-card {
+        padding: 2.25rem 2.5rem 2.5rem;
+      }
+    }
+
+    /* Character stage container */
+    .stage-window {
+      position: relative;
+      width: 100%;
+      min-height: 310px;
+      border-radius: 1.5rem;
+      border: 2px solid #ffd6e7;
+      background: radial-gradient(circle at 50% 60%, #fffdf7 0%, #fff1f5 65%, #ffe6ef 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      box-shadow: inset 0 4px 20px rgba(255, 179, 209, 0.2);
+      transition: background 0.6s ease, border-color 0.5s ease;
+    }
+
+    @media (min-width: 640px) {
+      .stage-window {
+        min-height: 360px;
+      }
+    }
+
+    /* Inner ambient aura behind Character 1 */
+    .char1-aura {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      bottom: 20px;
+      left: 38%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(255, 179, 209, 0.45) 0%, transparent 70%);
+      filter: blur(22px);
+      pointer-events: none;
+      transition: all 0.5s ease;
+      z-index: 1;
+    }
+
+    /* Cute hover bounce on Character 1 */
+    .char1-wrapper {
+      position: relative;
+      z-index: 3;
+      width: 245px;
+      max-width: 62%;
+      margin-right: 12%;
+      margin-bottom: -4px;
+      transform-origin: bottom center;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+      cursor: pointer;
+    }
+
+    .char1-wrapper:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+
+    .char1-wrapper.head-tilt {
+      transform: rotate(-3deg);
+    }
+
+    .char1-wrapper.head-tilt:hover {
+      transform: rotate(-3deg) translateY(-6px) scale(1.03);
+    }
+
+    /* Rapid climax shaking animation at 100% */
+    .char1-wrapper.shaking {
+      animation: climaxShake 0.08s linear infinite !important;
+    }
+
+    @keyframes climaxShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-7px, 3px) rotate(-3deg); }
+      40% { transform: translate(7px, -4px) rotate(3deg); }
+      60% { transform: translate(-6px, -3px) rotate(-2deg); }
+      80% { transform: translate(6px, 4px) rotate(2.5deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .char1-wrapper.exploded {
+      opacity: 0;
+      transform: scale(1.35);
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .char1-wrapper {
+        width: 270px;
+        margin-right: 18%;
+      }
+    }
+
+    /* Thought bubble holding Character 2 */
+    .thought-bubble-wrap {
+      position: absolute;
+      top: 16px;
+      right: 14px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: bubbleBob 4s ease-in-out infinite;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .thought-bubble-wrap.hidden-climax {
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+    }
+
+    @media (min-width: 640px) {
+      .thought-bubble-wrap {
+        top: 20px;
+        right: 26px;
+      }
+    }
+
+    @keyframes bubbleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .thought-cloud {
+      width: 112px;
+      height: 102px;
+      background: #fffdf7;
+      border: 2.5px solid #ffb3d1;
+      border-radius: 55% 55% 48% 52% / 58% 52% 48% 42%;
+      box-shadow:
+        0 8px 20px rgba(255, 133, 179, 0.22),
+        inset 0 0 12px rgba(255, 243, 176, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 640px) {
+      .thought-cloud {
+        width: 132px;
+        height: 118px;
+      }
+    }
+
+    /* Trailing thought dots */
+    .thought-dot {
+      position: absolute;
+      background: #fffdf7;
+      border: 2px solid #ffb3d1;
+      border-radius: 50%;
+      box-shadow: 0 3px 8px rgba(255, 133, 179, 0.18);
+    }
+    .dot-1 {
+      width: 16px;
+      height: 16px;
+      bottom: -14px;
+      left: 10px;
+    }
+    .dot-2 {
+      width: 10px;
+      height: 10px;
+      bottom: -26px;
+      left: -4px;
+    }
+
+    /* Connection Heart between Character 1 & Thought Bubble */
+    .connection-heart-wrap {
+      position: absolute;
+      top: 40%;
+      right: 28%;
+      z-index: 6;
+      pointer-events: none;
+      transform: translate(50%, -50%);
+      transition: opacity 0.3s ease;
+    }
+
+    .connection-heart-wrap.hidden-climax {
+      opacity: 0;
+    }
+
+    @media (min-width: 640px) {
+      .connection-heart-wrap {
+        top: 38%;
+        right: 30%;
+      }
+    }
+
+    .connection-heart {
+      animation: heartPulse 1.6s ease-in-out infinite;
+      transform-origin: center;
+      filter: drop-shadow(0 0 8px rgba(255, 133, 179, 0.45));
+    }
+
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
+    /* Dotted connector line */
+    .connector-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+
+    .connector-svg.hidden-climax {
+      opacity: 0;
+    }
+
+    /* Mini floating hearts inside the card for high stages */
+    #card-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      overflow: hidden;
+    }
+
+    .mini-heart {
+      position: absolute;
+      animation: miniFloat 2.8s ease-in-out infinite;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes miniFloat {
+      0% { transform: translateY(12px) scale(0.7); opacity: 0; }
+      25% { opacity: 0.9; }
+      75% { opacity: 0.85; }
+      100% { transform: translateY(-34px) scale(1.1); opacity: 0; }
+    }
+
+    /* ================================
+       100% CLIMAX EXPLOSION & GIANT HEART
+    ================================ */
+    #explosion-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+    }
+
+    .explosion-particle {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      pointer-events: none;
+      animation: burstOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    .love-heart-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.2);
+      transition: opacity 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .love-heart-overlay.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .giant-heart-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: giantHeartBeat 1.15s ease-in-out infinite;
+    }
+
+    @keyframes giantHeartBeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.1); }
+      32% { transform: scale(1.02); }
+      48% { transform: scale(1.14); }
+      72% { transform: scale(1); }
+    }
+
+    .giant-heart-svg {
+      width: 245px;
+      height: 225px;
+      filter:
+        drop-shadow(0 0 24px rgba(255, 92, 153, 0.72))
+        drop-shadow(0 0 48px rgba(255, 179, 209, 0.85));
+    }
+
+    @media (min-width: 640px) {
+      .giant-heart-svg {
+        width: 280px;
+        height: 255px;
+      }
+    }
+
+    .giant-heart-text {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #fffdf7;
+      text-align: center;
+      white-space: nowrap;
+      text-shadow:
+        0 3px 12px rgba(224, 49, 117, 0.65),
+        0 0 18px rgba(255, 179, 209, 0.95);
+      letter-spacing: 0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .giant-heart-text {
+        font-size: 2.2rem;
+      }
+    }
+
+    /* ================================
+       CUSTOM LOVE/OBSESSION SLIDER
+    ================================ */
+    .controls-section {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .controls-section.hidden-ui {
+      display: none;
+    }
+
+    .repeat-section {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 0 0.5rem;
+      animation: fadeInUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .repeat-section.show {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .repeat-btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fffdf7;
+      background: linear-gradient(135deg, #ff85b3 0%, #ff4d8d 100%);
+      border: 3px solid #fffdf7;
+      border-radius: 999px;
+      padding: 0.85rem 2.6rem;
+      cursor: pointer;
+      box-shadow:
+        0 10px 26px rgba(224, 82, 136, 0.4),
+        0 0 0 5px rgba(255, 243, 176, 0.65);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .repeat-btn:hover {
+      transform: translateY(-3px) scale(1.06);
+      box-shadow:
+        0 14px 32px rgba(224, 82, 136, 0.5),
+        0 0 0 7px rgba(255, 214, 231, 0.8);
+    }
+
+    .repeat-btn:active {
+      transform: scale(0.97);
+    }
+
+    .slider-container {
+      width: 100%;
+      padding: 0.5rem 0;
+    }
+
+    input[type="range"].love-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffe3ee 0%, #ffc2da 40%, #ff85b3 75%, #ff5c99 100%);
+      border: 2px solid #fffdf7;
+      box-shadow:
+        0 4px 12px rgba(255, 133, 179, 0.28),
+        inset 0 2px 4px rgba(110, 59, 82, 0.12);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].love-slider:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    input[type="range"].love-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffdf7 0%, #ffd6e7 40%, #ff85b3 100%);
+      border: 3px solid #fffdf7;
+      box-shadow:
+        0 4px 14px rgba(224, 82, 136, 0.45),
+        0 0 0 4px rgba(255, 243, 176, 0.55);
+      cursor: grab;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4d8d'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 20px 20px;
+      background-color: #fff3b0;
+    }
+
+    input[type="range"].love-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      box-shadow:
+        0 6px 18px rgba(224, 82, 136, 0.55),
+        0 0 0 6px rgba(255, 214, 231, 0.7);
+    }
+
+    input[type="range"].love-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.06);
+    }
+
+    input[type="range"].love-slider::-moz-range-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 3px solid #fffdf7;
+      box-shadow:
+        0 4px 14px rgba(224, 82, 136, 0.45),
+        0 0 0 4px rgba(255, 243, 176, 0.55);
+      cursor: grab;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff4d8d'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 20px 20px;
+      background-color: #fff3b0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Quick-jump stage pills */
+    .stage-pill {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 2px solid #ffd6e7;
+      background: #fffdf7;
+      color: var(--plum-muted);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .stage-pill:hover {
+      border-color: #ff85b3;
+      color: var(--pink-deep);
+      transform: translateY(-1px);
+    }
+
+    .stage-pill.active {
+      background: linear-gradient(135deg, #ffb3d1 0%, #ff85b3 100%);
+      border-color: #ff85b3;
+      color: #fffdf7;
+      box-shadow: 0 4px 10px rgba(255, 133, 179, 0.35);
+    }
+
+    /* Smooth transitions for SVG expressions */
+    .expr-group {
+      transition: opacity 0.28s ease, transform 0.35s ease;
+      transform-origin: center;
+    }
+
+    .sparkle-twinkle {
+      animation: twinkle 1.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.85); opacity: 0.65; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    .dialogue-box {
+      background: linear-gradient(135deg, #fffdf7 0%, #fff3b0 140%);
+      border: 2px solid #ffd6e7;
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 16px rgba(255, 179, 209, 0.16);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Soft ambient pastel orbs -->
+  <div class="aura-orb aura-orb-1"></div>
+  <div class="aura-orb aura-orb-2"></div>
+  <div class="aura-orb aura-orb-3"></div>
+  <div class="aura-orb aura-orb-4"></div>
+
+  <!-- Animated floating SVG hearts, twinkling stars & bokeh circles -->
+  <div id="hearts-bg" aria-hidden="true"></div>
+
+  <!-- Side-by-side Layout -->
+  <div class="app-layout">
+
+    <!-- LEFT COLUMN: Customization Card + Bottom-Left Music Player Card -->
+    <div class="left-column">
+      <!-- TOP LEFT: Compact Customization Card -->
+      <aside class="customizer-card" aria-label="Character customization">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-fredoka text-lg font-bold flex items-center gap-1.5" style="color: #e05288;">
+            <span>✧</span> Customize <span>✧</span>
+          </h2>
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                style="background: #fff3b0; color: #a85676; border: 1px solid #ffe699;">
+            Live Edit
+          </span>
+        </div>
+
+        <!-- Character 1 Section -->
+        <div class="char-section mb-3">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: #ff85b3;"></span>
+            <h3 class="font-fredoka text-sm font-semibold" style="color: #8e4a6d;">Character 1</h3>
+          </div>
+          <label class="color-label block mb-1" for="c1-name">Name</label>
+          <input id="c1-name" type="text" maxlength="16" value="Hana" class="name-input" placeholder="Character 1 name" />
+
+          <div class="color-row">
+            <label class="color-label" for="c1-hair">Hair Color</label>
+            <input id="c1-hair" type="color" value="#ff9ec4" class="swatch-picker" aria-label="Character 1 hair color" />
+          </div>
+          <div class="color-row">
+            <label class="color-label" for="c1-outline">Hair Outline</label>
+            <input id="c1-outline" type="color" value="#7a3252" class="swatch-picker" aria-label="Character 1 hair outline color" />
+          </div>
+          <div class="color-row">
+            <label class="color-label" for="c1-eye">Eye Color</label>
+            <input id="c1-eye" type="color" value="#b85b86" class="swatch-picker" aria-label="Character 1 eye color" />
+          </div>
+        </div>
+
+        <!-- Character 2 Section -->
+        <div class="char-section">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: #f7c873;"></span>
+            <h3 class="font-fredoka text-sm font-semibold" style="color: #8e4a6d;">Character 2</h3>
+          </div>
+          <label class="color-label block mb-1" for="c2-name">Name</label>
+          <input id="c2-name" type="text" maxlength="16" value="Sora" class="name-input" placeholder="Character 2 name" />
+
+          <div class="color-row">
+            <label class="color-label" for="c2-hair">Hair Color</label>
+            <input id="c2-hair" type="color" value="#f7c873" class="swatch-picker" aria-label="Character 2 hair color" />
+          </div>
+          <div class="color-row">
+            <label class="color-label" for="c2-outline">Hair Outline</label>
+            <input id="c2-outline" type="color" value="#9e6338" class="swatch-picker" aria-label="Character 2 hair outline color" />
+          </div>
+          <div class="color-row">
+            <label class="color-label" for="c2-eye">Eye Color</label>
+            <input id="c2-eye" type="color" value="#6e3b52" class="swatch-picker" aria-label="Character 2 eye color" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- BOTTOM LEFT: Music Player Card -->
+      <aside class="music-card" aria-label="Music player">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5">
+            <div id="eq-bars" class="eq-bars" aria-hidden="true">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <h2 class="font-fredoka text-base font-bold" style="color: #e05288;">Music</h2>
+          </div>
+          <span id="track-counter" class="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                style="background: #fff3b0; color: #a85676; border: 1px solid #ffe699;">
+            Track 1 / 4
+          </span>
+        </div>
+
+        <div id="track-title" class="font-fredoka text-sm font-semibold truncate" style="color: #6e3b52;">
+          Track 1 — Morning Crush
+        </div>
+        <div id="track-status" class="text-[11px] font-semibold mt-0.5 mb-2.5" style="color: #9e6a81;">
+          Ready for ./audio/track1.mp3
+        </div>
+
+        <!-- Play/Pause & Next Controls -->
+        <div class="flex items-center gap-2 mb-2.5">
+          <button id="play-pause-btn" type="button" class="music-btn primary flex-1" aria-label="Play or pause music">
+            <span id="play-pause-icon">▶</span>
+            <span id="play-pause-label">Play</span>
+          </button>
+          <button id="next-track-btn" type="button" class="music-btn" aria-label="Skip to next track">
+            <span>Next ⏭</span>
+          </button>
+        </div>
+
+        <!-- Mute Toggle & Volume Slider -->
+        <div class="flex items-center gap-2">
+          <button id="mute-btn" type="button" class="music-btn !px-2.5 !py-1 text-xs" aria-label="Mute or unmute volume" title="Mute / Unmute">
+            <span id="mute-icon">🔊</span>
+          </button>
+          <input id="volume-slider" type="range" min="0" max="100" value="70" class="volume-slider" aria-label="Music volume" />
+          <span id="volume-label" class="text-[11px] font-bold w-9 text-right" style="color: #8e4a6d;">70%</span>
+        </div>
+
+        <audio id="bg-audio" preload="metadata"></audio>
+      </aside>
+    </div>
+
+    <!-- RIGHT / MAIN: Simulator Card -->
+    <main class="simulator-card">
+      <!-- Header -->
+      <header class="text-center mb-4 sm:mb-5">
+        <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full text-xs font-bold tracking-wide uppercase mb-2"
+             style="background: #fff3b0; color: #a85676; border: 1.5px solid #ffe699;">
+          <span>♡</span> Interactive Love Simulator <span>♡</span>
+        </div>
+        <h1 class="font-fredoka text-2xl sm:text-3xl font-bold tracking-tight" style="color: #e05288;">
+          Heart Meter
+        </h1>
+        <p id="header-subtitle" class="text-xs sm:text-sm mt-1" style="color: #9e6a81;">
+          Slide to see how Hana’s feelings for Sora transform from disgust to total obsession!
+        </p>
+      </header>
+
+      <!-- Main Character Stage Window -->
+      <section class="stage-window" id="stage-window" aria-label="Character reaction scene">
+        <!-- Inner aura behind Character 1 -->
+        <div class="char1-aura" id="char1-aura"></div>
+
+        <!-- Mini floating hearts inside card (visible at higher stages) -->
+        <div id="card-hearts" aria-hidden="true"></div>
+
+        <!-- Explosion particles layer (100% climax) -->
+        <div id="explosion-layer" aria-hidden="true"></div>
+
+        <!-- Giant glowing "I love you!" heart overlay (100% climax) -->
+        <div id="love-heart-overlay" class="love-heart-overlay" aria-live="polite">
+          <div class="giant-heart-container">
+            <svg class="giant-heart-svg" viewBox="0 0 240 220" aria-hidden="true">
+              <defs>
+                <radialGradient id="giantHeartGrad" cx="40%" cy="32%" r="70%">
+                  <stop offset="0%" stop-color="#ffb3d1" />
+                  <stop offset="48%" stop-color="#ff5c99" />
+                  <stop offset="100%" stop-color="#e03175" />
+                </radialGradient>
+              </defs>
+              <path d="M120 202 C120 202 18 140 18 70 C18 32 48 8 82 8 C102 8 114 19 120 31 C126 19 138 8 158 8 C192 8 222 32 222 70 C222 140 120 202 120 202 Z"
+                    fill="url(#giantHeartGrad)" stroke="#fffdf7" stroke-width="6" stroke-linejoin="round" />
+            </svg>
+            <div class="giant-heart-text">I love you!</div>
+          </div>
+        </div>
+
+        <!-- Dotted heart connector line SVG -->
+        <svg id="connector-svg" class="connector-svg" viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true">
+          <path id="connector-path"
+                d="M 275 185 Q 355 125 435 120"
+                fill="none"
+                stroke="#ffb3d1"
+                stroke-width="3"
+                stroke-dasharray="7 8"
+                stroke-linecap="round"
+                opacity="0.55" />
+        </svg>
+
+        <!-- Pulsing Heart between Characters -->
+        <div class="connection-heart-wrap" id="connection-heart-wrap" aria-hidden="true">
+          <svg id="connection-heart" class="connection-heart" width="38" height="38" viewBox="0 0 36 36">
+            <path d="M18 31.2l-2.1-1.9C8.4 22.5 3.5 18 3.5 12.5 3.5 8 7 4.5 11.5 4.5c2.5 0 4.9 1.2 6.5 3 1.6-1.8 4-3 6.5-3 4.5 0 8 3.5 8 8 0 5.5-4.9 10-12.4 16.8L18 31.2z"
+                  fill="#ffb3d1" stroke="#fffdf7" stroke-width="2.5" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <!-- Thought Bubble containing Character 2 (Sora) -->
+        <div class="thought-bubble-wrap" id="thought-bubble-wrap" title="Sora (always cheerful!)">
+          <div class="thought-cloud">
+            <svg viewBox="0 0 120 120" class="w-full h-full" id="char2-svg" aria-label="Character 2: Sora smiling cheerfully">
+              <defs>
+                <radialGradient id="soraBg" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#fffdf7" />
+                  <stop offset="100%" stop-color="#fff3b0" />
+                </radialGradient>
+                <linearGradient id="soraHairBackGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#f7c873" />
+                  <stop offset="100%" stop-color="#e6ae4c" />
+                </linearGradient>
+                <linearGradient id="soraHairFrontGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffda85" />
+                  <stop offset="100%" stop-color="#f7c873" />
+                </linearGradient>
+              </defs>
+              <rect width="120" height="120" fill="url(#soraBg)" />
+
+              <!-- Little sparkle stars around Character 2 -->
+              <path d="M22 24 L24 29 L29 31 L24 33 L22 38 L20 33 L15 31 L20 29 Z" fill="#ffb3d1" class="sparkle-twinkle" />
+              <path d="M98 28 L99.5 31.5 L103 33 L99.5 34.5 L98 38 L96.5 34.5 L93 33 L96.5 31.5 Z" fill="#ff85b3" class="sparkle-twinkle" style="animation-delay: 0.6s;" />
+
+              <!-- Back Hair -->
+              <ellipse id="c2-back-hair" cx="60" cy="60" rx="34" ry="32" fill="url(#soraHairBackGrad)" stroke="#9e6338" stroke-width="2" />
+              <!-- Shoulders / cute cream collar -->
+              <path d="M36 118 Q60 94 84 118 Z" fill="#ffb3d1" stroke="#9e6338" stroke-width="2" />
+              <path d="M48 102 Q60 112 72 102" fill="none" stroke="#fffdf7" stroke-width="3.5" stroke-linecap="round" />
+
+              <!-- Neck -->
+              <rect x="53" y="84" width="14" height="16" rx="6" fill="#ffe6d5" stroke="#9e6338" stroke-width="1.8" />
+
+              <!-- Face -->
+              <path d="M36 58 Q36 90 60 92 Q84 90 84 58 Q84 36 60 36 Q36 36 36 58 Z"
+                    fill="#ffede0" stroke="#9e6338" stroke-width="2" />
+
+              <!-- Ears -->
+              <circle cx="34" cy="64" r="6" fill="#ffede0" stroke="#9e6338" stroke-width="1.8" />
+              <circle cx="86" cy="64" r="6" fill="#ffede0" stroke="#9e6338" stroke-width="1.8" />
+
+              <!-- Rosy Cheeks -->
+              <ellipse cx="44" cy="70" rx="6.5" ry="3.8" fill="#ff99c2" opacity="0.55" />
+              <ellipse cx="76" cy="70" rx="6.5" ry="3.8" fill="#ff99c2" opacity="0.55" />
+
+              <!-- Happy Curved Eyes -->
+              <path class="c2-eye-stroke" d="M44 62 Q49 55 54 62" fill="none" stroke="#6e3b52" stroke-width="3" stroke-linecap="round" />
+              <path class="c2-eye-stroke" d="M66 62 Q71 55 76 62" fill="none" stroke="#6e3b52" stroke-width="3" stroke-linecap="round" />
+
+              <!-- Cute Eyebrows -->
+              <path d="M44 51 Q49 48 53 51" fill="none" stroke="#9e6338" stroke-width="2" stroke-linecap="round" />
+              <path d="M67 51 Q71 48 76 51" fill="none" stroke="#9e6338" stroke-width="2" stroke-linecap="round" />
+
+              <!-- Cheerful Open Smile -->
+              <path d="M53 73 Q60 82 67 73 Z" fill="#ff85b3" stroke="#9e6338" stroke-width="1.8" stroke-linejoin="round" />
+
+              <!-- Front Hair Bangs -->
+              <path id="c2-front-hair" d="M29 54 Q30 24 60 24 Q90 24 91 54 Q84 44 76 50 Q69 36 60 48 Q51 35 43 50 Q35 44 29 54 Z"
+                    fill="url(#soraHairFrontGrad)" stroke="#9e6338" stroke-width="2" stroke-linejoin="round" />
+              <!-- Cute Hair Ahoge -->
+              <path id="c2-ahoge" d="M58 24 Q64 10 74 16 Q65 19 62 25" fill="url(#soraHairFrontGrad)" stroke="#9e6338" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <!-- Trailing thought bubble circles -->
+          <div class="thought-dot dot-1"></div>
+          <div class="thought-dot dot-2"></div>
+        </div>
+
+        <!-- Character 1 (Hana — Main Character whose feelings change!) -->
+        <div class="char1-wrapper" id="char1-wrapper" title="Click me to bounce!">
+          <svg viewBox="0 0 260 290" class="w-full h-auto block" id="char1-svg" aria-label="Character 1: Hana">
+            <defs>
+              <linearGradient id="hanaHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff9ec4" />
+                <stop offset="100%" stop-color="#e8649a" />
+              </linearGradient>
+              <linearGradient id="hanaHairLight" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffc9de" />
+                <stop offset="100%" stop-color="#ff85b3" />
+              </linearGradient>
+              <linearGradient id="blushGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff66a3" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#ffb3d1" stop-opacity="0.2" />
+              </linearGradient>
+              <linearGradient id="gloomGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#7a4c6e" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#7a4c6e" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- Back Hair Flow -->
+            <path id="c1-back-hair" d="M52 120 Q42 210 56 268 Q130 282 204 268 Q218 210 208 120 Q208 38 130 34 Q52 38 52 120 Z"
+                  fill="url(#hanaHair)" stroke="#7a3252" stroke-width="3" stroke-linejoin="round" />
+
+            <!-- Shoulders & Pastel Cream/Pink Sweater -->
+            <path d="M62 290 Q66 230 130 226 Q194 230 198 290 Z"
+                  fill="#fff3b0" stroke="#7a3252" stroke-width="3" />
+            <path d="M98 228 Q130 256 162 228" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" stroke-linejoin="round" />
+            <!-- Cute Ribbon Bow on Collar -->
+            <path d="M130 247 L112 239 Q108 248 114 256 Z" fill="#ff85b3" stroke="#7a3252" stroke-width="2" />
+            <path d="M130 247 L148 239 Q152 248 146 256 Z" fill="#ff85b3" stroke="#7a3252" stroke-width="2" />
+            <circle cx="130" cy="247" r="5" fill="#fffdf7" stroke="#7a3252" stroke-width="2" />
+
+            <!-- Neck -->
+            <rect x="115" y="196" width="30" height="36" rx="10" fill="#ffe6d9" stroke="#7a3252" stroke-width="2.6" />
+            <path d="M115 206 Q130 218 145 206 L145 196 L115 196 Z" fill="#f5c6b8" opacity="0.55" />
+
+            <!-- Face Shape -->
+            <path d="M74 134 Q74 204 130 210 Q186 204 186 134 Q186 78 130 78 Q74 78 74 134 Z"
+                  fill="#ffefe6" stroke="#7a3252" stroke-width="3" />
+
+            <!-- Ears -->
+            <ellipse cx="72" cy="144" rx="9" ry="13" fill="#ffefe6" stroke="#7a3252" stroke-width="2.6" />
+            <ellipse cx="188" cy="144" rx="9" ry="13" fill="#ffefe6" stroke="#7a3252" stroke-width="2.6" />
+
+            <!-- Forehead Gloom Shadow (Stage 1: Disgusted) -->
+            <g id="fx-gloom" class="expr-group" style="opacity: 1;">
+              <path d="M78 118 Q130 132 182 118 Q182 82 130 82 Q78 82 78 118 Z" fill="url(#gloomGrad)" />
+              <line x1="98" y1="88" x2="98" y2="112" stroke="#6e3b52" stroke-width="2.2" stroke-linecap="round" opacity="0.5" />
+              <line x1="112" y1="85" x2="112" y2="110" stroke="#6e3b52" stroke-width="2.2" stroke-linecap="round" opacity="0.5" />
+              <line x1="148" y1="85" x2="148" y2="110" stroke="#6e3b52" stroke-width="2.2" stroke-linecap="round" opacity="0.5" />
+              <line x1="162" y1="88" x2="162" y2="112" stroke="#6e3b52" stroke-width="2.2" stroke-linecap="round" opacity="0.5" />
+            </g>
+
+            <!-- Blush Cheeks (opacity controlled dynamically) -->
+            <g id="fx-blush" class="expr-group" style="opacity: 0;">
+              <ellipse cx="96" cy="160" rx="16" ry="9" fill="url(#blushGrad)" />
+              <ellipse cx="164" cy="160" rx="16" ry="9" fill="url(#blushGrad)" />
+              <g stroke="#ff4d8d" stroke-width="1.8" stroke-linecap="round" opacity="0.7">
+                <line x1="88" y1="163" x2="92" y2="156" />
+                <line x1="96" y1="164" x2="100" y2="156" />
+                <line x1="104" y1="163" x2="108" y2="156" />
+                <line x1="154" y1="163" x2="158" y2="156" />
+                <line x1="162" y1="164" x2="166" y2="156" />
+                <line x1="170" y1="163" x2="174" y2="156" />
+              </g>
+            </g>
+
+            <!-- Cute Nose -->
+            <path d="M129 156 Q130 160 132 158" fill="none" stroke="#c98d7e" stroke-width="2" stroke-linecap="round" />
+
+            <!-- ====================
+                 EYES BY STAGE
+            ==================== -->
+            <!-- Stage 1: Disgusted -->
+            <g id="eyes-stage-1" class="expr-group" style="opacity: 1;">
+              <ellipse cx="102" cy="144" rx="13" ry="7" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="102" cy="144" rx="6" ry="5.5" fill="#b85b86" />
+              <circle cx="102" cy="144" r="2.5" fill="#4f2238" />
+              <path d="M86 141 Q102 135 118 141" fill="none" stroke="#7a3252" stroke-width="4.5" stroke-linecap="round" />
+
+              <ellipse cx="158" cy="144" rx="13" ry="7" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="158" cy="144" rx="6" ry="5.5" fill="#b85b86" />
+              <circle cx="158" cy="144" r="2.5" fill="#4f2238" />
+              <path d="M142 141 Q158 135 174 141" fill="none" stroke="#7a3252" stroke-width="4.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Stage 2: Annoyed -->
+            <g id="eyes-stage-2" class="expr-group" style="opacity: 0;">
+              <ellipse cx="102" cy="142" rx="13.5" ry="10" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="108" cy="142" rx="6.5" ry="7.5" fill="#b85b86" />
+              <circle cx="108" cy="142" r="3" fill="#4f2238" />
+              <circle cx="106" cy="138" r="2.2" fill="#fffdf7" />
+              <path d="M87 136 Q102 131 117 136" fill="none" stroke="#7a3252" stroke-width="4" stroke-linecap="round" />
+
+              <ellipse cx="158" cy="142" rx="13.5" ry="10" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="164" cy="142" rx="6.5" ry="7.5" fill="#b85b86" />
+              <circle cx="164" cy="142" r="3" fill="#4f2238" />
+              <circle cx="162" cy="138" r="2.2" fill="#fffdf7" />
+              <path d="M143 136 Q158 131 173 136" fill="none" stroke="#7a3252" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <!-- Stage 3: Curious -->
+            <g id="eyes-stage-3" class="expr-group" style="opacity: 0;">
+              <ellipse cx="102" cy="141" rx="14.5" ry="14" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="104" cy="141" rx="9" ry="10.5" fill="#b85b86" />
+              <circle cx="104" cy="142" r="4.5" fill="#5e2541" />
+              <circle cx="99" cy="136" r="3.6" fill="#fffdf7" />
+              <circle cx="108" cy="146" r="2" fill="#fffdf7" />
+              <path d="M87 132 Q102 124 117 132" fill="none" stroke="#7a3252" stroke-width="3.6" stroke-linecap="round" />
+
+              <ellipse cx="158" cy="141" rx="14.5" ry="14" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="160" cy="141" rx="9" ry="10.5" fill="#b85b86" />
+              <circle cx="160" cy="142" r="4.5" fill="#5e2541" />
+              <circle cx="155" cy="136" r="3.6" fill="#fffdf7" />
+              <circle cx="164" cy="146" r="2" fill="#fffdf7" />
+              <path d="M143 132 Q158 124 173 132" fill="none" stroke="#7a3252" stroke-width="3.6" stroke-linecap="round" />
+            </g>
+
+            <!-- Stage 4: Flustered / Falling -->
+            <g id="eyes-stage-4" class="expr-group" style="opacity: 0;">
+              <ellipse cx="102" cy="141" rx="15" ry="15" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="103" cy="142" rx="10" ry="11.5" fill="#ff66a3" />
+              <circle cx="103" cy="143" r="5" fill="#8e2854" />
+              <path d="M98 134 L99.5 137.5 L103 139 L99.5 140.5 L98 144 L96.5 140.5 L93 139 L96.5 137.5 Z" fill="#fff3b0" />
+              <circle cx="108" cy="147" r="2.2" fill="#fffdf7" />
+              <path d="M86 131 Q102 122 118 131" fill="none" stroke="#7a3252" stroke-width="3.8" stroke-linecap="round" />
+
+              <ellipse cx="158" cy="141" rx="15" ry="15" fill="#fffdf7" stroke="#7a3252" stroke-width="2.5" />
+              <ellipse class="c1-iris" cx="159" cy="142" rx="10" ry="11.5" fill="#ff66a3" />
+              <circle cx="159" cy="143" r="5" fill="#8e2854" />
+              <path d="M154 134 L155.5 137.5 L159 139 L155.5 140.5 L154 144 L152.5 140.5 L149 139 L152.5 137.5 Z" fill="#fff3b0" />
+              <circle cx="164" cy="147" r="2.2" fill="#fffdf7" />
+              <path d="M142 131 Q158 122 174 131" fill="none" stroke="#7a3252" stroke-width="3.8" stroke-linecap="round" />
+            </g>
+
+            <!-- Stage 5: Obsessed -->
+            <g id="eyes-stage-5" class="expr-group" style="opacity: 0;">
+              <ellipse cx="102" cy="141" rx="15.5" ry="15.5" fill="#fffdf7" stroke="#7a3252" stroke-width="2.6" />
+              <ellipse class="c1-iris" cx="102" cy="142" rx="10.5" ry="12" fill="#ff4d8d" />
+              <path d="M102 149 C96 144 95 138 99 137 C101 136.5 102 138 102 139 C102 138 103 136.5 105 137 C109 138 108 144 102 149 Z"
+                    fill="#fffdf7" />
+              <circle cx="96" cy="134" r="2.5" fill="#fff3b0" />
+              <path d="M86 130 Q102 121 118 130" fill="none" stroke="#7a3252" stroke-width="4" stroke-linecap="round" />
+
+              <ellipse cx="158" cy="141" rx="15.5" ry="15.5" fill="#fffdf7" stroke="#7a3252" stroke-width="2.6" />
+              <ellipse class="c1-iris" cx="158" cy="142" rx="10.5" ry="12" fill="#ff4d8d" />
+              <path d="M158 149 C152 144 151 138 155 137 C157 136.5 158 138 158 139 C158 138 159 136.5 161 137 C165 138 164 144 158 149 Z"
+                    fill="#fffdf7" />
+              <circle cx="152" cy="134" r="2.5" fill="#fff3b0" />
+              <path d="M142 130 Q158 121 174 130" fill="none" stroke="#7a3252" stroke-width="4" stroke-linecap="round" />
+            </g>
+
+            <!-- EYEBROWS BY STAGE -->
+            <g id="brows-stage-1" class="expr-group" style="opacity: 1;">
+              <path d="M88 124 L115 131" fill="none" stroke="#7a3252" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M172 124 L145 131" fill="none" stroke="#7a3252" stroke-width="3.2" stroke-linecap="round" />
+            </g>
+            <g id="brows-stage-2" class="expr-group" style="opacity: 0;">
+              <path d="M88 126 Q102 122 115 127" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+              <path d="M145 127 Q158 122 172 126" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <g id="brows-stage-3" class="expr-group" style="opacity: 0;">
+              <path d="M88 119 Q102 112 115 119" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+              <path d="M145 116 Q158 109 172 116" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <g id="brows-stage-4" class="expr-group" style="opacity: 0;">
+              <path d="M88 122 Q102 115 114 118" fill="none" stroke="#7a3252" stroke-width="2.8" stroke-linecap="round" />
+              <path d="M146 118 Q158 115 172 122" fill="none" stroke="#7a3252" stroke-width="2.8" stroke-linecap="round" />
+            </g>
+            <g id="brows-stage-5" class="expr-group" style="opacity: 0;">
+              <path d="M88 118 Q102 110 116 116" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+              <path d="M144 116 Q158 110 172 118" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <!-- MOUTHS BY STAGE -->
+            <g id="mouth-stage-1" class="expr-group" style="opacity: 1;">
+              <path d="M116 180 Q123 172 130 177 Q137 172 144 180" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g id="mouth-stage-2" class="expr-group" style="opacity: 0;">
+              <path d="M119 177 Q130 174 141 178" fill="none" stroke="#7a3252" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <g id="mouth-stage-3" class="expr-group" style="opacity: 0;">
+              <ellipse cx="130" cy="177" rx="5.5" ry="6.5" fill="#ff9ec4" stroke="#7a3252" stroke-width="2.4" />
+            </g>
+            <g id="mouth-stage-4" class="expr-group" style="opacity: 0;">
+              <path d="M117 175 Q123 181 130 177 Q137 181 143 175" fill="none" stroke="#7a3252" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+            <g id="mouth-stage-5" class="expr-group" style="opacity: 0;">
+              <path d="M114 172 Q130 190 146 172 Z" fill="#ff85b3" stroke="#7a3252" stroke-width="2.5" stroke-linejoin="round" />
+            </g>
+
+            <!-- EMOTION FX MARKS -->
+            <g id="fx-vein" class="expr-group" style="opacity: 0;">
+              <path d="M180 96 Q186 102 180 108 M194 96 Q188 102 194 108 M180 95 Q187 101 194 95 M180 109 Q187 103 194 109"
+                    fill="none" stroke="#ff5c99" stroke-width="2.8" stroke-linecap="round" />
+            </g>
+            <g id="fx-question" class="expr-group" style="opacity: 0;">
+              <text x="190" y="102" font-family="Fredoka, sans-serif" font-size="28" font-weight="700" fill="#ff85b3" stroke="#fffdf7" stroke-width="2" paint-order="stroke">?</text>
+            </g>
+            <g id="fx-sparkles" class="expr-group" style="opacity: 0;">
+              <path d="M58 92 L62 102 L72 106 L62 110 L58 120 L54 110 L44 106 L54 102 Z" fill="#fff3b0" stroke="#ffb3d1" stroke-width="1.5" class="sparkle-twinkle" />
+              <path d="M202 102 L205 110 L213 113 L205 116 L202 124 L199 116 L191 113 L199 110 Z" fill="#ff85b3" class="sparkle-twinkle" style="animation-delay: 0.5s;" />
+            </g>
+
+            <!-- Front Hair Bangs -->
+            <path id="c1-front-hair" d="M58 128 Q56 54 130 48 Q204 54 202 128
+                     Q192 104 180 116 Q172 86 156 112 Q144 82 130 114
+                     Q116 82 104 112 Q88 86 80 116 Q68 104 58 128 Z"
+                  fill="url(#hanaHairLight)" stroke="#7a3252" stroke-width="3" stroke-linejoin="round" />
+
+            <!-- Hair Shine Halo -->
+            <path d="M84 82 Q106 72 126 76" fill="none" stroke="#fffdf7" stroke-width="5" stroke-linecap="round" opacity="0.7" />
+            <path d="M142 75 Q162 72 178 82" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" opacity="0.65" />
+
+            <!-- Cute Butter-Yellow Hairpin Clip -->
+            <g transform="rotate(-14 82 96)">
+              <rect id="c1-hairpin" x="64" y="88" width="28" height="10" rx="5" fill="#fff3b0" stroke="#7a3252" stroke-width="2" />
+              <circle cx="78" cy="93" r="2.2" fill="#ff85b3" />
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Bar UI Section (hides at 100% climax) -->
+      <section id="controls-section" class="controls-section mt-5 sm:mt-6">
+        <div class="flex items-end justify-between gap-3 mb-2">
+          <div>
+            <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1"
+                  id="stage-badge"
+                  style="background: #ffe3ee; color: #b84b76;">
+              Stage 1 / 5
+            </span>
+            <h2 id="stage-title" class="font-fredoka text-xl sm:text-2xl font-bold leading-tight" style="color: #8e4a6d;">
+              Disgusted
+            </h2>
+          </div>
+
+          <div class="text-right">
+            <div id="percentage-display" class="font-fredoka text-3xl sm:text-4xl font-bold leading-none" style="color: #e05288;">
+              10%
+            </div>
+            <div class="text-[11px] font-bold uppercase tracking-wider mt-0.5" style="color: #9e6a81;">
+              Love Level
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Range Slider -->
+        <div class="slider-container">
+          <input type="range"
+                 id="love-slider"
+                 class="love-slider"
+                 min="0"
+                 max="100"
+                 value="10"
+                 aria-label="Love and obsession percentage slider" />
+        </div>
+
+        <!-- Quick-jump stage pills -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-2.5" role="group" aria-label="Quick jump to emotion stage">
+          <button class="stage-pill active" data-value="10" type="button">Disgusted</button>
+          <button class="stage-pill" data-value="30" type="button">Annoyed</button>
+          <button class="stage-pill" data-value="50" type="button">Curious</button>
+          <button class="stage-pill" data-value="70" type="button">Flustered</button>
+          <button class="stage-pill" data-value="95" type="button">Obsessed</button>
+        </div>
+
+        <!-- Expression Description & Dialogue Quote -->
+        <div class="dialogue-box p-4 mt-4 text-center">
+          <p id="stage-description" class="text-sm sm:text-base font-semibold" style="color: #6e3b52;">
+            Unimpressed and annoyed. She refuses to even look directly at Sora.
+          </p>
+          <p id="stage-quote" class="font-fredoka text-sm sm:text-base mt-1.5 italic" style="color: #e05288;">
+            “Ugh… seriously? Why are they still smiling like that?”
+          </p>
+        </div>
+      </section>
+
+      <!-- Repeat Button Section (appears after 100% explosion) -->
+      <section id="repeat-section" class="repeat-section" aria-label="Restart simulation">
+        <button id="repeat-btn" type="button" class="repeat-btn">
+          <span>♡</span> Repeat <span>♡</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // ==========================================
+      // 1. COLOR UTILITY (harmonic light/dark tints)
+      // ==========================================
+      function adjustHex(hex, amount) {
+        let col = hex.replace('#', '');
+        if (col.length === 3) {
+          col = col.split('').map((c) => c + c).join('');
+        }
+        const num = parseInt(col, 16);
+        let r = Math.min(255, Math.max(0, ((num >> 16) & 0xff) + amount));
+        let g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + amount));
+        let b = Math.min(255, Math.max(0, (num & 0xff) + amount));
+        return '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      // Dynamic character names
+      let char1Name = 'Hana';
+      let char2Name = 'Sora';
+      let climaxTriggered = false;
+      let shakeTimer = null;
+
+      // ==========================================
+      // 2. STAGE DATA DEFINITIONS
+      // ==========================================
+      const stages = [
+        {
+          id: 1,
+          min: 0,
+          max: 20,
+          label: 'Stage 1 / 5',
+          title: 'Disgusted',
+          getDesc: () => `Unimpressed and deeply annoyed. A gloomy shadow hangs over ${char1Name}'s forehead.`,
+          quote: '“Ugh… seriously? Why are they still smiling like that?”',
+          windowBg: 'radial-gradient(circle at 50% 60%, #fdf4f7 0%, #f2dde6 70%, #e7cad6 100%)',
+          windowBorder: '#dfbdd0',
+          auraColor: 'rgba(182, 130, 158, 0.28)',
+          heartColor: '#d9b8c8',
+          heartSpeed: '2.6s',
+          connectorOpacity: '0.25',
+          blushOpacity: 0,
+          cardHeartsCount: 0,
+          tilt: false,
+          badgeBg: '#f0dce5',
+          badgeColor: '#7d4d65',
+          titleColor: '#7d4d65',
+          cardGlow: '0 20px 50px rgba(158, 106, 129, 0.16), 0 6px 18px rgba(217, 184, 200, 0.28)'
+        },
+        {
+          id: 2,
+          min: 21,
+          max: 40,
+          label: 'Stage 2 / 5',
+          title: 'Annoyed',
+          getDesc: () => `Slightly less disgusted, still uninterested. ${char1Name} glances away with a pout.`,
+          quote: '“Hmph… stop popping into my thoughts already.”',
+          windowBg: 'radial-gradient(circle at 50% 60%, #fffaf2 0%, #fce8e8 65%, #f7d6e0 100%)',
+          windowBorder: '#f2c4d4',
+          auraColor: 'rgba(242, 178, 198, 0.35)',
+          heartColor: '#f2a8c2',
+          heartSpeed: '2.0s',
+          connectorOpacity: '0.45',
+          blushOpacity: 0.15,
+          cardHeartsCount: 0,
+          tilt: false,
+          badgeBg: '#ffe3ec',
+          badgeColor: '#9e536e',
+          titleColor: '#9e536e',
+          cardGlow: '0 20px 50px rgba(224, 130, 162, 0.16), 0 6px 18px rgba(255, 194, 218, 0.28)'
+        },
+        {
+          id: 3,
+          min: 41,
+          max: 60,
+          label: 'Stage 3 / 5',
+          title: 'Curious',
+          getDesc: () => `Beginning to notice ${char2Name}! Her eyes widen slightly with genuine intrigue.`,
+          quote: '“Wait… are they actually kind of cute when they smile?”',
+          windowBg: 'radial-gradient(circle at 50% 60%, #fffdf7 0%, #fff3d6 65%, #ffe0ec 100%)',
+          windowBorder: '#ffd1e3',
+          auraColor: 'rgba(255, 224, 153, 0.5)',
+          heartColor: '#ff9ec4',
+          heartSpeed: '1.4s',
+          connectorOpacity: '0.7',
+          blushOpacity: 0.38,
+          cardHeartsCount: 2,
+          tilt: true,
+          badgeBg: '#fff3b0',
+          badgeColor: '#a85676',
+          titleColor: '#c44d80',
+          cardGlow: '0 20px 50px rgba(255, 166, 201, 0.22), 0 6px 18px rgba(255, 230, 153, 0.35)'
+        },
+        {
+          id: 4,
+          min: 61,
+          max: 80,
+          label: 'Stage 4 / 5',
+          title: 'Flustered & Falling',
+          getDesc: () => 'Soft rosy cheeks, starry eyes, and a shy wavy smile. Heartbeat rising!',
+          quote: '“M-my heart just skipped a beat… don’t look at me!!”',
+          windowBg: 'radial-gradient(circle at 50% 55%, #fffdf7 0%, #ffe6f0 55%, #ffc7dd 100%)',
+          windowBorder: '#ffb3d1',
+          auraColor: 'rgba(255, 158, 196, 0.62)',
+          heartColor: '#ff70a6',
+          heartSpeed: '0.95s',
+          connectorOpacity: '0.9',
+          blushOpacity: 0.78,
+          cardHeartsCount: 5,
+          tilt: true,
+          badgeBg: '#ffd6e7',
+          badgeColor: '#d13e7a',
+          titleColor: '#d13e7a',
+          cardGlow: '0 22px 55px rgba(255, 112, 166, 0.28), 0 6px 22px rgba(255, 243, 176, 0.45)'
+        },
+        {
+          id: 5,
+          min: 81,
+          max: 100,
+          label: 'Stage 5 / 5',
+          title: 'Obsessed',
+          getDesc: () => `Big gleaming heart pupils and total devotion! ${char2Name} is her whole universe.`,
+          getQuote: () => `“${char2Name}♡ ${char2Name}♡ ${char2Name}♡ I can’t think about anyone else ever again!”`,
+          windowBg: 'radial-gradient(circle at 50% 50%, #fffdf7 0%, #ffd6e7 50%, #ff9ec4 100%)',
+          windowBorder: '#ff85b3',
+          auraColor: 'rgba(255, 92, 153, 0.68)',
+          heartColor: '#ff4287',
+          heartSpeed: '0.62s',
+          connectorOpacity: '1',
+          blushOpacity: 1,
+          cardHeartsCount: 9,
+          tilt: false,
+          badgeBg: '#ff85b3',
+          badgeColor: '#fffdf7',
+          titleColor: '#e03175',
+          cardGlow: '0 24px 60px rgba(255, 77, 141, 0.36), 0 0 30px rgba(255, 230, 153, 0.6)'
+        }
+      ];
+
+      // ==========================================
+      // 3. DOM REFERENCES
+      // ==========================================
+      const slider = document.getElementById('love-slider');
+      const pctDisplay = document.getElementById('percentage-display');
+      const stageBadge = document.getElementById('stage-badge');
+      const stageTitle = document.getElementById('stage-title');
+      const stageDesc = document.getElementById('stage-description');
+      const stageQuote = document.getElementById('stage-quote');
+      const headerSubtitle = document.getElementById('header-subtitle');
+      const stageWindow = document.getElementById('stage-window');
+      const simulatorCard = document.querySelector('.simulator-card');
+      const char1Aura = document.getElementById('char1-aura');
+      const char1Wrapper = document.getElementById('char1-wrapper');
+      const char1Svg = document.getElementById('char1-svg');
+      const char2Svg = document.getElementById('char2-svg');
+      const thoughtBubbleWrap = document.getElementById('thought-bubble-wrap');
+      const connHeartWrap = document.getElementById('connection-heart-wrap');
+      const connHeartPath = document.querySelector('#connection-heart path');
+      const connHeartSvg = document.getElementById('connection-heart');
+      const connectorSvg = document.getElementById('connector-svg');
+      const connectorPath = document.getElementById('connector-path');
+      const cardHeartsContainer = document.getElementById('card-hearts');
+      const explosionLayer = document.getElementById('explosion-layer');
+      const loveHeartOverlay = document.getElementById('love-heart-overlay');
+      const controlsSection = document.getElementById('controls-section');
+      const repeatSection = document.getElementById('repeat-section');
+      const repeatBtn = document.getElementById('repeat-btn');
+      const pills = document.querySelectorAll('.stage-pill');
+
+      // SVG expression elements
+      const fxGloom = document.getElementById('fx-gloom');
+      const fxBlush = document.getElementById('fx-blush');
+      const fxVein = document.getElementById('fx-vein');
+      const fxQuestion = document.getElementById('fx-question');
+      const fxSparkles = document.getElementById('fx-sparkles');
+
+      // Customization inputs
+      const c1NameInput = document.getElementById('c1-name');
+      const c1HairInput = document.getElementById('c1-hair');
+      const c1OutlineInput = document.getElementById('c1-outline');
+      const c1EyeInput = document.getElementById('c1-eye');
+
+      const c2NameInput = document.getElementById('c2-name');
+      const c2HairInput = document.getElementById('c2-hair');
+      const c2OutlineInput = document.getElementById('c2-outline');
+      const c2EyeInput = document.getElementById('c2-eye');
+
+      // ==========================================
+      // 4. GENERATE LIVELY ANIMATED BACKGROUND
+      //    Floating SVG hearts + twinkling stars + bokeh
+      // ==========================================
+      function createBackgroundDecor() {
+        const container = document.getElementById('hearts-bg');
+        const heartColors = ['#ffb3d1', '#ff85b3', '#ffd6e7', '#ffe699', '#ff9ec4'];
+
+        // Floating SVG hearts
+        for (let i = 0; i < 24; i++) {
+          const size = 12 + Math.random() * 24;
+          const left = Math.random() * 100;
+          const duration = 8 + Math.random() * 10;
+          const delay = Math.random() * 14;
+          const opacity = (0.35 + Math.random() * 0.4).toFixed(2);
+          const color = heartColors[i % heartColors.length];
+
+          const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          el.setAttribute('viewBox', '0 0 24 24');
+          el.setAttribute('width', size);
+          el.setAttribute('height', size);
+          el.classList.add('bg-heart');
+          el.style.left = `${left}%`;
+          el.style.animationDuration = `${duration}s`;
+          el.style.animationDelay = `-${delay}s`;
+          el.style.setProperty('--target-opacity', opacity);
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute(
+            'd',
+            'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+          );
+          path.setAttribute('fill', color);
+          el.appendChild(path);
+          container.appendChild(el);
+        }
+
+        // Twinkling 4-point pastel stars/sparkles
+        const starColors = ['#fff3b0', '#ffb3d1', '#fffdf7', '#ffe699'];
+        for (let i = 0; i < 16; i++) {
+          const size = 14 + Math.random() * 14;
+          const star = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          star.setAttribute('viewBox', '0 0 24 24');
+          star.setAttribute('width', size);
+          star.setAttribute('height', size);
+          star.classList.add('bg-star');
+          star.style.left = `${Math.random() * 96}%`;
+          star.style.top = `${Math.random() * 92}%`;
+          star.style.animationDuration = `${3 + Math.random() * 4}s`;
+          star.style.animationDelay = `-${Math.random() * 5}s`;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('d', 'M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z');
+          path.setAttribute('fill', starColors[i % starColors.length]);
+          star.appendChild(path);
+          container.appendChild(star);
+        }
+
+        // Soft floating bokeh circles
+        const bokehColors = [
+          'rgba(255, 214, 231, 0.65)',
+          'rgba(255, 243, 176, 0.6)',
+          'rgba(255, 253, 247, 0.7)'
+        ];
+        for (let i = 0; i < 10; i++) {
+          const size = 28 + Math.random() * 58;
+          const dot = document.createElement('div');
+          dot.className = 'bg-bokeh';
+          dot.style.width = `${size}px`;
+          dot.style.height = `${size}px`;
+          dot.style.left = `${Math.random() * 95}%`;
+          dot.style.top = `${Math.random() * 90}%`;
+          dot.style.background = bokehColors[i % bokehColors.length];
+          dot.style.animationDuration = `${6 + Math.random() * 7}s`;
+          dot.style.animationDelay = `-${Math.random() * 6}s`;
+          container.appendChild(dot);
+        }
+      }
+
+      // ==========================================
+      // 5. GENERATE MINI HEARTS INSIDE CARD
+      // ==========================================
+      const cardHeartPositions = [
+        { left: '12%', bottom: '42%', size: 16, delay: '0s', color: '#ff85b3' },
+        { left: '22%', bottom: '68%', size: 14, delay: '0.7s', color: '#ffb3d1' },
+        { left: '46%', bottom: '78%', size: 18, delay: '1.2s', color: '#ff5c99' },
+        { left: '16%', bottom: '22%', size: 12, delay: '1.8s', color: '#ffe699' },
+        { left: '54%', bottom: '58%', size: 15, delay: '0.4s', color: '#ff85b3' },
+        { left: '8%', bottom: '60%', size: 18, delay: '1.5s', color: '#ff4287' },
+        { left: '42%', bottom: '28%', size: 13, delay: '2.1s', color: '#ffb3d1' },
+        { left: '62%', bottom: '32%', size: 16, delay: '0.9s', color: '#ff85b3' },
+        { left: '34%', bottom: '84%', size: 20, delay: '0.2s', color: '#ff4d8d' }
+      ];
+
+      function initCardHearts() {
+        cardHeartPositions.forEach((cfg, idx) => {
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('width', cfg.size);
+          svg.setAttribute('height', cfg.size);
+          svg.classList.add('mini-heart');
+          svg.dataset.index = idx;
+          svg.style.left = cfg.left;
+          svg.style.bottom = cfg.bottom;
+          svg.style.animationDelay = cfg.delay;
+          svg.style.display = 'none';
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute(
+            'd',
+            'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+          );
+          path.setAttribute('fill', cfg.color);
+          svg.appendChild(path);
+          cardHeartsContainer.appendChild(svg);
+        });
+      }
+
+      // ==========================================
+      // 6. CUSTOMIZATION HANDLERS
+      // ==========================================
+      function applyCustomizations() {
+        char1Name = c1NameInput.value.trim() || 'Hana';
+        char2Name = c2NameInput.value.trim() || 'Sora';
+
+        headerSubtitle.textContent = `Slide to see how ${char1Name}’s feelings for ${char2Name} transform from disgust to total obsession!`;
+        char1Svg.setAttribute('aria-label', `Character 1: ${char1Name}`);
+        char2Svg.setAttribute('aria-label', `Character 2: ${char2Name} smiling cheerfully`);
+        thoughtBubbleWrap.setAttribute('title', `${char2Name} (always cheerful!)`);
+
+        // Character 1 hair gradient
+        const c1Hair = c1HairInput.value;
+        const c1BackStops = document.querySelectorAll('#hanaHair stop');
+        c1BackStops[0].setAttribute('stop-color', c1Hair);
+        c1BackStops[1].setAttribute('stop-color', adjustHex(c1Hair, -32));
+        const c1FrontStops = document.querySelectorAll('#hanaHairLight stop');
+        c1FrontStops[0].setAttribute('stop-color', adjustHex(c1Hair, 30));
+        c1FrontStops[1].setAttribute('stop-color', adjustHex(c1Hair, -10));
+
+        // Character 1 hair outline (back hair, front bangs, hairpin)
+        const c1Outline = c1OutlineInput.value;
+        document.getElementById('c1-back-hair').setAttribute('stroke', c1Outline);
+        document.getElementById('c1-front-hair').setAttribute('stroke', c1Outline);
+        document.getElementById('c1-hairpin').setAttribute('stroke', c1Outline);
+
+        // Character 1 eye color across all 5 stages
+        const c1Eye = c1EyeInput.value;
+        document.querySelectorAll('.c1-iris').forEach((el) => {
+          el.setAttribute('fill', c1Eye);
+        });
+
+        // Character 2 hair gradient
+        const c2Hair = c2HairInput.value;
+        const c2BackStops = document.querySelectorAll('#soraHairBackGrad stop');
+        c2BackStops[0].setAttribute('stop-color', c2Hair);
+        c2BackStops[1].setAttribute('stop-color', adjustHex(c2Hair, -26));
+        const c2FrontStops = document.querySelectorAll('#soraHairFrontGrad stop');
+        c2FrontStops[0].setAttribute('stop-color', adjustHex(c2Hair, 24));
+        c2FrontStops[1].setAttribute('stop-color', c2Hair);
+
+        // Character 2 hair outline (back hair, front bangs, ahoge)
+        const c2Outline = c2OutlineInput.value;
+        document.getElementById('c2-back-hair').setAttribute('stroke', c2Outline);
+        document.getElementById('c2-front-hair').setAttribute('stroke', c2Outline);
+        document.getElementById('c2-ahoge').setAttribute('stroke', c2Outline);
+
+        // Character 2 eye stroke
+        const c2Eye = c2EyeInput.value;
+        document.querySelectorAll('.c2-eye-stroke').forEach((el) => {
+          el.setAttribute('stroke', c2Eye);
+        });
+
+        // Refresh stage text with updated names
+        updateUI(slider.value, true);
+      }
+
+      [c1NameInput, c1HairInput, c1OutlineInput, c1EyeInput,
+       c2NameInput, c2HairInput, c2OutlineInput, c2EyeInput].forEach((input) => {
+        input.addEventListener('input', applyCustomizations);
+      });
+
+      // ==========================================
+      // 7. 100% CLIMAX EXPLOSION & REPEAT FLOW
+      // ==========================================
+      function spawnExplosionParticles() {
+        explosionLayer.innerHTML = '';
+        const colors = ['#ff4d8d', '#ff85b3', '#ffb3d1', '#fff3b0', '#ffe699', '#fffdf7'];
+        const total = 34;
+
+        for (let i = 0; i < total; i++) {
+          const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
+          const dist = 110 + Math.random() * 190;
+          const dx = Math.cos(angle) * dist;
+          const dy = Math.sin(angle) * dist;
+          const rot = (Math.random() - 0.5) * 540;
+          const size = 14 + Math.random() * 18;
+          const color = colors[i % colors.length];
+          const isStar = i % 3 === 0;
+
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('width', size);
+          svg.setAttribute('height', size);
+          svg.classList.add('explosion-particle');
+          svg.style.setProperty('--dx', `${dx}px`);
+          svg.style.setProperty('--dy', `${dy}px`);
+          svg.style.setProperty('--rot', `${rot}deg`);
+          svg.style.animationDuration = `${0.85 + Math.random() * 0.55}s`;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          if (isStar) {
+            path.setAttribute('d', 'M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z');
+          } else {
+            path.setAttribute(
+              'd',
+              'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+            );
+          }
+          path.setAttribute('fill', color);
+          svg.appendChild(path);
+          explosionLayer.appendChild(svg);
+        }
+      }
+
+      function triggerClimax() {
+        if (climaxTriggered) return;
+        climaxTriggered = true;
+        slider.disabled = true;
+
+        // 1. Shake Character 1 rapidly (~800ms)
+        char1Wrapper.classList.add('shaking');
+
+        shakeTimer = setTimeout(() => {
+          char1Wrapper.classList.remove('shaking');
+          char1Wrapper.classList.add('exploded');
+          thoughtBubbleWrap.classList.add('hidden-climax');
+          connHeartWrap.classList.add('hidden-climax');
+          connectorSvg.classList.add('hidden-climax');
+
+          // 2. Burst into hearts & sparkles
+          spawnExplosionParticles();
+
+          // 3. Reveal giant pulsing "I love you!" heart
+          loveHeartOverlay.classList.add('show');
+
+          // 4. Hide bar UI & show "Repeat" button
+          controlsSection.classList.add('hidden-ui');
+          repeatSection.classList.add('show');
+        }, 800);
+      }
+
+      function resetSimulator() {
+        if (shakeTimer) {
+          clearTimeout(shakeTimer);
+          shakeTimer = null;
+        }
+        climaxTriggered = false;
+        slider.disabled = false;
+        slider.value = 10;
+
+        char1Wrapper.classList.remove('shaking', 'exploded');
+        thoughtBubbleWrap.classList.remove('hidden-climax');
+        connHeartWrap.classList.remove('hidden-climax');
+        connectorSvg.classList.remove('hidden-climax');
+
+        explosionLayer.innerHTML = '';
+        loveHeartOverlay.classList.remove('show');
+
+        repeatSection.classList.remove('show');
+        controlsSection.classList.remove('hidden-ui');
+
+        updateUI(10);
+      }
+
+      repeatBtn.addEventListener('click', resetSimulator);
+
+      // ==========================================
+      // 8. UPDATE UI & CHARACTER EXPRESSIONS
+      // ==========================================
+      function getStageForValue(val) {
+        return stages.find((s) => val >= s.min && val <= s.max) || stages[0];
+      }
+
+      function updateUI(value, skipClimax = false) {
+        const val = Math.max(0, Math.min(100, parseInt(value, 10) || 0));
+        const stage = getStageForValue(val);
+
+        pctDisplay.textContent = `${val}%`;
+        stageBadge.textContent = stage.label;
+        stageBadge.style.background = stage.badgeBg;
+        stageBadge.style.color = stage.badgeColor;
+
+        stageTitle.textContent = stage.title;
+        stageTitle.style.color = stage.titleColor;
+        stageDesc.textContent = stage.getDesc();
+        stageQuote.textContent = stage.getQuote ? stage.getQuote() : stage.quote;
+
+        stageWindow.style.background = stage.windowBg;
+        stageWindow.style.borderColor = stage.windowBorder;
+        char1Aura.style.background = `radial-gradient(circle, ${stage.auraColor} 0%, transparent 70%)`;
+        simulatorCard.style.boxShadow = `${stage.cardGlow}, inset 0 0 0 4px rgba(255, 243, 176, 0.35)`;
+
+        connHeartPath.setAttribute('fill', stage.heartColor);
+        connHeartSvg.style.animationDuration = stage.heartSpeed;
+        connectorPath.setAttribute('opacity', stage.connectorOpacity);
+        connectorPath.setAttribute('stroke', stage.heartColor);
+
+        for (let i = 1; i <= 5; i++) {
+          const isCurrent = i === stage.id;
+          document.getElementById(`eyes-stage-${i}`).style.opacity = isCurrent ? '1' : '0';
+          document.getElementById(`brows-stage-${i}`).style.opacity = isCurrent ? '1' : '0';
+          document.getElementById(`mouth-stage-${i}`).style.opacity = isCurrent ? '1' : '0';
+        }
+
+        fxGloom.style.opacity = stage.id === 1 ? '1' : '0';
+        fxVein.style.opacity = stage.id === 2 ? '1' : '0';
+        fxQuestion.style.opacity = stage.id === 3 ? '1' : '0';
+        fxSparkles.style.opacity = stage.id >= 4 ? '1' : '0';
+        fxBlush.style.opacity = stage.blushOpacity;
+
+        char1Wrapper.classList.toggle('head-tilt', stage.tilt);
+
+        const miniHearts = cardHeartsContainer.querySelectorAll('.mini-heart');
+        miniHearts.forEach((el, idx) => {
+          el.style.display = idx < stage.cardHeartsCount ? 'block' : 'none';
+        });
+
+        pills.forEach((pill) => {
+          const pVal = parseInt(pill.dataset.value, 10);
+          const pStage = getStageForValue(pVal);
+          pill.classList.toggle('active', pStage.id === stage.id);
+        });
+
+        // Trigger climax explosion when slider hits 100%
+        if (!skipClimax && val >= 100) {
+          triggerClimax();
+        }
+      }
+
+      slider.addEventListener('input', (e) => {
+        updateUI(e.target.value);
+      });
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          if (climaxTriggered) return;
+          const targetVal = pill.dataset.value;
+          slider.value = targetVal;
+          updateUI(targetVal);
+        });
+      });
+
+      // Cute bounce reaction when clicking Character 1
+      char1Wrapper.addEventListener('click', () => {
+        if (climaxTriggered) return;
+        char1Wrapper.animate(
+          [
+            { transform: char1Wrapper.classList.contains('head-tilt') ? 'rotate(-3deg) scale(1)' : 'scale(1)' },
+            { transform: char1Wrapper.classList.contains('head-tilt') ? 'rotate(-3deg) translateY(-10px) scale(1.04)' : 'translateY(-10px) scale(1.04)' },
+            { transform: char1Wrapper.classList.contains('head-tilt') ? 'rotate(-3deg) scale(1)' : 'scale(1)' }
+          ],
+          { duration: 360, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }
+        );
+      });
+
+      // Initialize on load
+      createBackgroundDecor();
+      initCardHearts();
+      updateUI(slider.value);
+
+      // ==========================================
+      // 9. REPOSITORY MUSIC PLAYER (4 TRACKS)
+      // ==========================================
+      const playlist = [
+        { title: 'Track 1 — Morning Crush', src: './audio/track1.mp3' },
+        { title: 'Track 2 — Butter Skies', src: './audio/track2.mp3' },
+        { title: 'Track 3 — Heartbeat Waltz', src: './audio/track3.mp3' },
+        { title: 'Track 4 — Starlight Confessions', src: './audio/track4.mp3' }
+      ];
+
+      const audioEl = document.getElementById('bg-audio');
+      const playPauseBtn = document.getElementById('play-pause-btn');
+      const playPauseIcon = document.getElementById('play-pause-icon');
+      const playPauseLabel = document.getElementById('play-pause-label');
+      const nextTrackBtn = document.getElementById('next-track-btn');
+      const muteBtn = document.getElementById('mute-btn');
+      const muteIcon = document.getElementById('mute-icon');
+      const volumeSlider = document.getElementById('volume-slider');
+      const volumeLabel = document.getElementById('volume-label');
+      const trackTitleEl = document.getElementById('track-title');
+      const trackCounterEl = document.getElementById('track-counter');
+      const trackStatusEl = document.getElementById('track-status');
+      const eqBarsEl = document.getElementById('eq-bars');
+
+      let currentTrackIndex = 0;
+      let isPlaying = false;
+      let lastVolume = 0.7;
+
+      function syncPlayerUI(statusOverride) {
+        const track = playlist[currentTrackIndex];
+        trackTitleEl.textContent = track.title;
+        trackCounterEl.textContent = `Track ${currentTrackIndex + 1} / ${playlist.length}`;
+        playPauseIcon.textContent = isPlaying ? '⏸' : '▶';
+        playPauseLabel.textContent = isPlaying ? 'Pause' : 'Play';
+        eqBarsEl.classList.toggle('playing', isPlaying);
+
+        if (statusOverride) {
+          trackStatusEl.textContent = statusOverride;
+        } else {
+          trackStatusEl.textContent = isPlaying
+            ? `Playing ${track.src}`
+            : `Ready for ${track.src}`;
+        }
+
+        const pct = Math.round((audioEl.muted ? 0 : audioEl.volume) * 100);
+        volumeLabel.textContent = `${pct}%`;
+        muteIcon.textContent = audioEl.muted || pct === 0 ? '🔇' : pct < 45 ? '🔉' : '🔊';
+      }
+
+      function loadTrack(index, autoPlay) {
+        currentTrackIndex = (index + playlist.length) % playlist.length;
+        const track = playlist[currentTrackIndex];
+        audioEl.src = track.src;
+        audioEl.load();
+        syncPlayerUI();
+
+        if (autoPlay) {
+          audioEl.play().then(() => {
+            isPlaying = true;
+            syncPlayerUI();
+          }).catch(() => {
+            // Keep UI state clean when repository MP3 is not uploaded yet
+            isPlaying = true;
+            syncPlayerUI(`Queued ${track.src} (upload MP3 to play)`);
+          });
+        }
+      }
+
+      playPauseBtn.addEventListener('click', () => {
+        if (!isPlaying) {
+          audioEl.play().then(() => {
+            isPlaying = true;
+            syncPlayerUI();
+          }).catch(() => {
+            isPlaying = true;
+            syncPlayerUI(`Queued ${playlist[currentTrackIndex].src} (upload MP3 to play)`);
+          });
+        } else {
+          audioEl.pause();
+          isPlaying = false;
+          syncPlayerUI();
+        }
+      });
+
+      nextTrackBtn.addEventListener('click', () => {
+        loadTrack(currentTrackIndex + 1, isPlaying);
+      });
+
+      volumeSlider.addEventListener('input', (e) => {
+        const val = Math.max(0, Math.min(100, parseInt(e.target.value, 10) || 0));
+        audioEl.volume = val / 100;
+        audioEl.muted = val === 0;
+        if (val > 0) lastVolume = val / 100;
+        syncPlayerUI();
+      });
+
+      muteBtn.addEventListener('click', () => {
+        if (audioEl.muted || audioEl.volume === 0) {
+          const restored = lastVolume > 0 ? lastVolume : 0.7;
+          audioEl.volume = restored;
+          audioEl.muted = false;
+          volumeSlider.value = Math.round(restored * 100);
+        } else {
+          lastVolume = audioEl.volume;
+          audioEl.muted = true;
+        }
+        syncPlayerUI();
+      });
+
+      audioEl.addEventListener('ended', () => {
+        loadTrack(currentTrackIndex + 1, true);
+      });
+
+      audioEl.addEventListener('error', () => {
+        if (isPlaying) {
+          syncPlayerUI(`Missing ${playlist[currentTrackIndex].src} — ready when uploaded`);
+        }
+      });
+
+      audioEl.volume = 0.7;
+      loadTrack(0, false);
+    })();
+  </script>
+</body>
+</html>
