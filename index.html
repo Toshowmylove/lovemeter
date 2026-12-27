@@ -12,30 +12,6 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-.credits-card {
-  background: rgba(255, 253, 247, 0.9);
-  border: 2px solid #ffd6e7;
-  border-radius: 1.5rem;
-  padding: 1rem 1.15rem;
-  box-shadow: 0 12px 28px rgba(224, 82, 136, 0.12);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
-}
-
-.credits-card:hover {
-  transform: translateY(-3px) rotate(-0.4deg);
-  box-shadow: 0 16px 34px rgba(224, 82, 136, 0.18);
-}
-
-.credits-copy-btn {
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  border: 1.5px solid #ffc9de;
-  background: #fff3b0;
-  color: #6e3b52;
-  cursor: pointer;
-}
   <style>
     /* ================================
        COLOR PALETTE & BASE VARIABLES
@@ -1022,6 +998,49 @@
       border-radius: 1.25rem;
       box-shadow: 0 6px 16px rgba(255, 179, 209, 0.16);
     }
+
+    /* ================================
+       CREDITS CARD
+    ================================ */
+    .credits-card {
+      width: 100%;
+      background: rgba(255, 253, 247, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 2.5px solid var(--border-delicate);
+      border-radius: 1.5rem;
+      padding: 0.95rem 1.15rem;
+      box-shadow:
+        0 12px 28px rgba(224, 82, 136, 0.12),
+        inset 0 0 0 3px rgba(255, 243, 176, 0.35);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+
+    .credits-card:hover {
+      transform: translateY(-3px) rotate(-0.4deg);
+      border-color: #ff9ec4;
+      box-shadow:
+        0 18px 36px rgba(224, 82, 136, 0.18),
+        inset 0 0 0 3px rgba(255, 243, 176, 0.5);
+    }
+
+    .credits-copy-btn {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1.5px solid #ffc9de;
+      background: #fff3b0;
+      color: #6e3b52;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .credits-copy-btn:hover {
+      transform: scale(1.06);
+      border-color: #ff85b3;
+      background: #ffe699;
+    }
   </style>
 </head>
 <body>
@@ -1145,6 +1164,24 @@
 
         <audio id="bg-audio" preload="metadata"></audio>
       </aside>
+
+      <!-- CREDITS CARD -->
+      <section class="credits-card" aria-label="Credits">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-fredoka text-sm font-bold" style="color: #e05288;">♡ Credits</span>
+          <span class="text-xs font-bold" style="color: #9e6a81;">mika</span>
+        </div>
+        <div class="space-y-1.5 text-xs font-semibold" style="color: #6e3b52;">
+          <div class="flex items-center justify-between gap-2">
+            <span>tt: miiirkatmika</span>
+            <button type="button" class="credits-copy-btn" data-copy="miiirkatmika">Copy</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span>dc: hoephobie</span>
+            <button type="button" class="credits-copy-btn" data-copy="hoephobie">Copy</button>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- RIGHT / MAIN: Simulator Card -->
@@ -2249,6 +2286,19 @@
       audioEl.volume = 0.7;
       loadTrack(0, false);
     })();
+  </script>
+  <script>
+    document.querySelectorAll('.credits-copy-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(value);
+          const prev = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = prev; }, 1200);
+        } catch (_) {}
+      });
+    });
   </script>
 </body>
 </html>
