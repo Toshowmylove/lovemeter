@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love.exe ♡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink: #f7cbd7;
+  --pink-dark: #eaa6bb;
+  --yellow: #fff0b5;
+  --cream: #fffaf0;
+  --text: #765664;
+  --white: #fffdf9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 15%, #ffe6eb 0, transparent 30%),
+    radial-gradient(circle at 90% 85%, #fff0b5 0, transparent 30%),
+    #fff9f1;
+  color: var(--text);
+  font-family: 'Quicksand', sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 28px 15px 12px;
+}
+
+header h1 {
+  font: 700 36px 'Fredoka', sans-serif;
+  margin: 0;
+  color: #ce819e;
+}
+
+header p {
+  margin: 5px;
+  font-size: 13px;
+}
+
+.layout {
+  max-width: 1150px;
+  margin: 20px auto;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: 235px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.panel, .main-card {
+  background: rgba(255,253,249,.9);
+  border: 2px solid #f6dce1;
+  border-radius: 25px;
+  box-shadow: 0 10px 30px #dcaabb25;
+}
+
+.panel {
+  padding: 17px;
+}
+
+.panel h2 {
+  font: 600 19px 'Fredoka';
+  margin: 2px 0 15px;
+}
+
+.character-select {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.character-select button {
+  flex: 1;
+  border: 2px solid #f2dce2;
+  background: #fff5f5;
+  color: var(--text);
+  padding: 10px 5px;
+  border-radius: 14px;
+  cursor: pointer;
+  font: 600 13px 'Fredoka';
+}
+
+.character-select button.active {
+  background: var(--pink);
+  border-color: #dc9caf;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 14px 0 8px;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 2px solid white;
+  outline: 1px solid #ead8dc;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.swatch.selected {
+  outline: 3px solid #d88da6;
+  transform: scale(1.12);
+}
+
+.choice-row {
+  display: flex;
+  gap: 8px;
+}
+
+.choice-row button {
+  flex: 1;
+  border: 1px solid #efced8;
+  background: #fff5f5;
+  color: var(--text);
+  padding: 9px;
+  border-radius: 12px;
+  cursor: pointer;
+  font: 600 12px 'Quicksand';
+}
+
+.choice-row button.active {
+  background: var(--yellow);
+  border-color: #e4cb78;
+}
+
+.main-card {
+  padding: 25px;
+  text-align: center;
+  background: #fffdf9;
+}
+
+.tag {
+  display: inline-block;
+  background: var(--yellow);
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.main-card h2 {
+  font: 600 27px 'Fredoka';
+  margin: 12px 0 4px;
+}
+
+.subtitle {
+  font-size: 12px;
+  opacity: .7;
+}
+
+.characters {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin: 20px 0;
+}
+
+.character-wrap {
+  width: min(42%, 230px);
+  position: relative;
+}
+
+.character-wrap svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 7px 4px #c88da533);
+}
+
+.character-number {
+  background: #ffe9ed;
+  border: 2px solid #f3cbd5;
+  border-radius: 50%;
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  font: 600 13px 'Fredoka';
+  margin: auto;
+}
+
+.heart {
+  font-size: 27px;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.3); }
+}
+
+.expression {
+  font: 600 17px 'Fredoka';
+  color: #cc829c;
+  min-height: 25px;
+}
+
+.slider-area {
+  background: #fff5e3;
+  border-radius: 19px;
+  padding: 17px;
+  margin-top: 15px;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #df8da9;
+  cursor: grab;
+}
+
+.slider-value {
+  font: 600 14px 'Fredoka';
+  margin-top: 9px;
+}
+
+.thought {
+  margin-top: 15px;
+  background: #fff0f3;
+  border-radius: 15px;
+  padding: 13px;
+  font-size: 13px;
+  min-height: 45px;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
+  font-size: 11px;
+  opacity: .65;
+}
+
+@media(max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .panel { order: 2; }
+  .main-card { order: 1; }
+  .characters { gap: 5px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>love.exe ♡</h1>
+  <p>a little character love experiment</p>
+</header>
+
+<div class="layout">
+
+<aside class="panel">
+  <h2>♡ character studio</h2>
+
+  <div class="character-select">
+    <button class="active" onclick="selectCharacter(0)" id="tab0">
+      <svg width="15" height="15" viewBox="0 0 20 20" style="vertical-align:middle">
+        <circle cx="10" cy="6" r="4" fill="#dba4b3"/>
+        <path d="M3 19 Q3 10 10 11 Q17 10 17 19" fill="#dba4b3"/>
+      </svg> 1
+    </button>
+    <button onclick="selectCharacter(1)" id="tab1">
+      <svg width="15" height="15" viewBox="0 0 20 20" style="vertical-align:middle">
+        <circle cx="10" cy="6" r="4" fill="#dba4b3"/>
+        <path d="M3 19 Q3 10 10 11 Q17 10 17 19" fill="#dba4b3"/>
+      </svg> 2
+    </button>
+  </div>
+
+  <div style="font-size:11px;opacity:.65" id="editing">
+    Editing character 1
+  </div>
+
+  <label>HAIR COLOUR</label>
+  <div class="colors" id="hairColors"></div>
+
+  <label>HAIR LENGTH</label>
+  <div class="choice-row">
+    <button id="shortBtn" onclick="setHair('short')">Short</button>
+    <button id="longBtn" onclick="setHair('long')">Long</button>
+  </div>
+
+  <label>EYE COLOUR</label>
+  <div class="colors" id="eyeColors"></div>
+
+  <div style="margin-top:20px;padding:12px;background:#fff5e9;border-radius:14px;font-size:11px;line-height:1.6">
+    ✿ Customize both characters independently! Changes appear instantly.
+  </div>
+</aside>
+
+<main class="main-card">
+
+  <span class="tag">♡ THE LOVE EXPERIMENT ♡</span>
+  <h2>How much do they care?</h2>
+  <p class="subtitle">drag the slider and watch their feelings change...</p>
+
+  <div class="characters">
+
+    <div class="character-wrap">
+      <div id="char1"></div>
+      <div class="character-number">1</div>
+    </div>
+
+    <div class="heart">♡</div>
+
+    <div class="character-wrap">
+      <div id="char2"></div>
+      <div class="character-number">2</div>
+    </div>
+
+  </div>
+
+  <div class="expression" id="expression">
+    absolutely disgusted.
+  </div>
+
+  <div class="slider-area">
+    <div class="slider-labels">
+      <span>😒 DISGUST</span>
+      <span>♡ OBSESSION</span>
+    </div>
+
+    <input type="range" min="0" max="100" value="0" id="loveSlider">
+
+    <div class="slider-value" id="sliderValue">0% obsessed</div>
+  </div>
+
+  <div class="thought" id="thought">
+    "Why are they even here?"
+  </div>
+
+</main>
+</div>
+
+<footer>made with ♡ and questionable amounts of affection</footer>
+
+<script>
+const hairOptions = [
+  "#CF763A",
+  "#CF763A",
+  "#A81900",
+  "#F5D8B5",
+  "#080101"
+];
+
+const eyeOptions = [
+  "#080101",
+  "#075207",
+  "#133269",
+  "#86ACF0",
+  "#3D3212"
+];
+
+let characters = [
+  {hair:"#CF763A", eye:"#080101", length:"short"},
+  {hair:"#F5D8B5", eye:"#133269", length:"long"}
+];
+
+let selected = 0;
+
+function selectCharacter(n) {
+  selected = n;
+
+  document.getElementById("tab0").classList.toggle("active",n===0);
+  document.getElementById("tab1").classList.toggle("active",n===1);
+  document.getElementById("editing").textContent =
+    "Editing character " + (n+1);
+
+  renderControls();
+}
+
+function renderControls() {
+  const c = characters[selected];
+
+  document.getElementById("hairColors").innerHTML = hairOptions.map(color =>
+    `<button class="swatch ${c.hair===color?'selected':''}"
+      style="background:${color}"
+      title="${color}"
+      onclick="setColor('hair','${color}')"></button>`
+  ).join("");
+
+  document.getElementById("eyeColors").innerHTML = eyeOptions.map(color =>
+    `<button class="swatch ${c.eye===color?'selected':''}"
+      style="background:${color}"
+      title="${color}"
+      onclick="setColor('eye','${color}')"></button>`
+  ).join("");
+
+  document.getElementById("shortBtn").classList.toggle("active",c.length==="short");
+  document.getElementById("longBtn").classList.toggle("active",c.length==="long");
+}
+
+function setColor(type,color) {
+  characters[selected][type] = color;
+  renderControls();
+  renderCharacters();
+}
+
+function setHair(length) {
+  characters[selected].length = length;
+  renderControls();
+  renderCharacters();
+}
+
+function makeCharacter(c, obsession) {
+  const long = c.length === "long";
+
+  // Expression gradually changes with the slider.
+  const brow = obsession > 65 ? -1 : obsession > 30 ? 0 : 1;
+  const mouth = obsession > 75 ? "M83 112 Q100 128 117 112" :
+                obsession > 45 ? "M88 115 Q100 119 112 115" :
+                obsession > 20 ? "M88 119 Q100 113 112 119" :
+                "M88 116 Q100 108 112 116";
+
+  const blush = obsession > 35
+    ? `<ellipse cx="76" cy="101" rx="10" ry="5" fill="#f3a0ad" opacity="${Math.min(1,obsession/70)}"/>
+       <ellipse cx="124" cy="101" rx="10" ry="5" fill="#f3a0ad" opacity="${Math.min(1,obsession/70)}"/>`
+    : "";
+
+  const bangs = obsession > 80
+    ? `<path d="M60 55 Q75 20 100 35 Q128 18 140 60 L130 76 Q120 52 108 62 Q95 42 82 66 Q70 51 60 76Z" fill="${c.hair}"/>`
+    : `<path d="M60 61 Q60 26 100 29 Q140 27 140 61 L132 81 Q122 54 110 58 Q95 45 83 63 Q69 55 60 81Z" fill="${c.hair}"/>`;
+
+  return `
+  <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+
+    ${long ? `<path d="M54 77 Q37 75 45 153 Q52 181 70 160 L77 96Z M146 77 Q163 75 155 153 Q148 181 130 160 L123 96Z" fill="${c.hair}"/>` : ""}
+
+    <path d="M63 81 Q63 47 100 47 Q137 47 137 81 L137 113 Q137 145 100 145 Q63 145 63 113Z" fill="#ffe0cf"/>
+
+    <path d="M55 91 Q42 37 100 31 Q160 33 145 93 L137 68 Q127 62 115 56 Q94 65 70 60Z" fill="${c.hair}"/>
+
+    ${bangs}
+
+    <ellipse cx="82" cy="94" rx="8" ry="${obsession>75?12:7}" fill="${c.eye}"/>
+    <ellipse cx="118" cy="94" rx="8" ry="${obsession>75?12:7}" fill="${c.eye}"/>
+
+    <circle cx="85" cy="91" r="2.7" fill="white"/>
+    <circle cx="121" cy="91" r="2.7" fill="white"/>
+
+    <path d="${brow===-1?'M73 80 L91 84 M109 84 L127 80':brow===1?'M74 83 L91 79 M109 79 L126 83':'M74 81 L91 81 M109 81 L126 81'}"
+      stroke="${c.hair}" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+    ${blush}
+
+    <path d="${mouth}" stroke="#a75e70" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+    <path d="M70 145 Q100 130 130 145 L148 200 L52 200Z" fill="#f3b8c8"/>
+    <path d="M90 145 L100 157 L110 145" fill="#fff1d2"/>
+
+    ${obsession>80?`
+      <path d="M58 91 l-8 -8 M142 91 l8 -8" stroke="#dc7c96" stroke-width="2"/>
+      <text x="100" y="21" font-size="16" text-anchor="middle" fill="#e18aa5">♡</text>
+    `:""}
+
+  </svg>`;
+}
+
+function renderCharacters() {
+  document.getElementById("char1").innerHTML =
+    makeCharacter(characters[0], obsession);
+  document.getElementById("char2").innerHTML =
+    makeCharacter(characters[1], obsession);
+}
+
+const stages = [
+  [15,"absolutely disgusted.","Why are they even here?"],
+  [35,"mildly annoyed.","Can they stop looking at me?"],
+  [55,"wait...","Why am I thinking about them?"],
+  [75,"hopelessly lovestruck.","They're actually kind of perfect..."],
+  [90,"obsessed.","I want all their attention."],
+  [100,"completely devoted ♡","You're not getting rid of me."]
+];
+
+let obsession = 0;
+
+function updateSlider() {
+  obsession = Number(document.getElementById("loveSlider").value);
+
+  let stage = stages.findIndex(s => obsession <= s[0]);
+  if(stage < 0) stage = stages.length-1;
+
+  document.getElementById("expression").textContent = stages[stage][1];
+  document.getElementById("thought").textContent =
+    '"' + stages[stage][2] + '"';
+
+  document.getElementById("sliderValue").textContent =
+    obsession + "% obsessed";
+
+  renderCharacters();
+}
+
+document.getElementById("loveSlider").addEventListener("input",updateSlider);
+
+renderControls();
+renderCharacters();
+updateSlider();
+</script>
+
+</body>
+</html>
